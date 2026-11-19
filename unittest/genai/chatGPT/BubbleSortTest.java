@@ -40,7 +40,7 @@ public class BubbleSortTest  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "bubble(int[])", true);
+        check (GENERIC_PROPERTIES, "bubbleSort(int[])", true);
     }
 
 }

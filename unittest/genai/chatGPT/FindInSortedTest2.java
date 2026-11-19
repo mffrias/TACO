@@ -40,7 +40,7 @@ public class FindInSortedTest2  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "find_in_sorted(int[],int)", true);
+        check (GENERIC_PROPERTIES, "findfirstinsorted(int[],int)", true);
     }
 
 }

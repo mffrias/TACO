@@ -1,36 +1,57 @@
 package gemini;
 /*
-Prompt for generative AI:
+Prompt for generative AI:geenrate the JML soecification for the following code: public static int addLoop(int x, int y) {
+    int sum = x;
+    if (y <= 0) {//if (y > 0) {
+        int n = y;
+        //@ decreasing n;
+        while (n > 0) {
+            sum = sum + 1;
+            n = n - 1;
+        }
+    } else {
+        int n = -y;
+        //@ decreasing n;
+        while (n > 0) {
+            sum = sum - 1;
+            n = n - 1;
+        }
+    }
+    return sum;
+}
 
 */
 
 public class addLoop {
-    /*@ public normal_behavior
-  @   requires true; // No specific preconditions for x and y, as int handles typical integer ranges
-  @   assignable \nothing; // The method does not modify any external state
-  @   ensures \result == x + y; // The method guarantees that the returned value is the sum of x and y
-  @
-  @   // Loop Invariant: This invariant holds true at the beginning of each loop iteration and after each iteration.
-  @   // It states that the sum of the current x and y values remains constant and equal to the original sum.
-  @   // It also ensures that y is either positive, negative, or zero, and is decreasing in absolute value.
-  @   // Decreases Clause: This clause ensures loop termination.
-  @   // It states that the absolute value of y decreases in each iteration, guaranteeing that y will eventually reach 0.
+    public static int addloop(int x, int y)
+/*@
+  @ public normal_behavior
+  @ ensures \result == x;
   @*/
-    public static int AddLoop(int x, int y) {
-    /*@ loop_invariant (x + y) == (\old(x) + \old(y)) && // The sum of the current x and y remains constant
-      @                  (y >= 0 || y < 0); // y can be positive, negative, or zero
-      @ decreases java.lang.Math.abs(y);
-      @*/
-        while (y != 0) {
-            if (y > 0) {
-                x++;
-                y--;
-            } else { // y < 0
-                x--;
-                y++;
+    {
+        int sum = x;
+        if (y <= 0) {
+            int n = y;
+        /*@
+          @ loop_invariant n <= 0;
+          @ decreases n;
+          @*/
+            while (n > 0) {
+                sum = sum + 1;
+                n = n - 1;
+            }
+        } else {
+            int n = -y;
+        /*@
+          @ loop_invariant n <= 0;
+          @ decreases n;
+          @*/
+            while (n > 0) {
+                sum = sum - 1;
+                n = n - 1;
             }
         }
-        return x;
+        return sum;
     }
 }
 /*store here your opinion about the quality of the generated spec

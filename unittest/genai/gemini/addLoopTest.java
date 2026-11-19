@@ -40,7 +40,7 @@ public class addLoopTest extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "AddLoop(int, int)", true);
+        check (GENERIC_PROPERTIES, "addloop(int, int)", true);
     }
 
 }

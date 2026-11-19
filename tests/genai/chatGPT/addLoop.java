@@ -2,29 +2,46 @@ package genai.chatGPT;
 
 
 /*
-Prompt for GenAi:  Generate a JML specification for method
-that takes in an int x and int y and uses a while loop in order
-to return the sum of x and y instead of the + operator.
+Prompt for GenAi:  Generate a JML specification for the following code:
 */
 
 
 public class addLoop {
 
-/*@requires true;
-  @ ensures \result == x + y;
- @*/
-public static int add(int x, int y) {
-    while (y != 0) {
+    /*@requires true;
+      @ ensures \result == x + y;
+     @*/
+    public static int add(int x, int y) {
+        int sum = x;
+
         if (y > 0) {
-            x++;
-            y--;
+            int n = y;
+
+        /*@
+          loop_invariant sum + n == x + y;
+          loop_invariant n >= 0;
+          decreasing n;
+        @*/
+            while (n > 0) {
+                sum = sum + 1;
+                n = n - 1;
+            }
         } else {
-            x--;
-            y++;
+            int n = -y;
+
+        /*@
+          loop_invariant sum - n == x + y;
+          loop_invariant n >= 0;
+          decreasing n;
+        @*/
+            while (n > 0) {
+                sum = sum - 1;
+                n = n - 1;
+            }
         }
+
+        return sum;
     }
-    return x;
-}
 }
 /*store here your opinion about the quality of the generated spec
 
@@ -45,6 +62,18 @@ public static int add(int x, int y) {
     /*if TACO's outcome was "SAT: A failure has been detected", store here
     the source code of the method in folder "generated" that describes the
     counterexample. Otherwise report "UNSAT".
-    UNSAT
+    * Outcome                 : SAT: A failure has been detected.
+    * Solving time            : 19867
+
+00022134  Analysis finished
+
+counterexample: int x = -1548397375; int y = -2147483648;
+
      */
+
+/*
+ * Notes on previous failed tests
+ * 1)File "tests/genai/chatGPT/addLoop.java", line 15, character 25 error: Syntax error: unexpected token: public
+ * (removed "public"
+ */
 

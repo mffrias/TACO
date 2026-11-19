@@ -6,12 +6,12 @@ public class FibonacciTest1  extends CollectionTestBase {
 
     @Override
     protected String getClassToCheck() {
-        return "genai.chatGPT.Fibbonaci";
+        return "genai.chatGPT.Fibonacci";
     }
 
     private void config() throws VizException {
         // To solve imports
-        setConfigKeyRelevantClasses("genai.chatGPT.Fibbonaci");
+        setConfigKeyRelevantClasses("genai.chatGPT.Fibonacci");
 
         // Scope
         setConfigKeyUseJavaArithmetic(true);
@@ -19,7 +19,7 @@ public class FibonacciTest1  extends CollectionTestBase {
         setConfigKeyInferScope(true);
         setConfigKeyObjectScope(0);
         setConfigKeyLoopUnroll(5);
-        setConfigKeyTypeScopes("genai.chatGPT.Fibbonaci:1");
+        setConfigKeyTypeScopes("genai.chatGPT.Fibonacci:1");
 
         // Always true
         setConfigKeyRelevancyAnalysis(true);

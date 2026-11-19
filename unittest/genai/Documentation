@@ -47,3 +47,9 @@ Metrica de comparacion de OpenAI vs Gemini (abierto a otros modelos)
 
 - Replicar GCD
 
+
+11/16/26
+java.lang.ClassCastException: org.multijava.mjc.JForStatement cannot be cast to org.multijava.mjc.JWhileStatement bug during testing of BubbleSort in gemini.BubbleSort
+
+
+

@@ -6,12 +6,12 @@ public class BinarySearchTest  extends CollectionTestBase {
 
     @Override
     protected String getClassToCheck() {
-        return "genai.chatGPT.BinarySearch";
+        return "gemini.BinarySearch";
     }
 
     private void config() throws VizException {
         // To solve imports
-        setConfigKeyRelevantClasses("genai.chatGPT.BinarySearch");
+        setConfigKeyRelevantClasses("gemini.BinarySearch");
 
         // Scope
         setConfigKeyUseJavaArithmetic(true);
@@ -19,7 +19,7 @@ public class BinarySearchTest  extends CollectionTestBase {
         setConfigKeyInferScope(true);
         setConfigKeyObjectScope(0);
         setConfigKeyLoopUnroll(5);
-        setConfigKeyTypeScopes("genai.chatGPT.BinarySearch:1");
+        setConfigKeyTypeScopes("gemini.BinarySearch:1");
 
         // Always true
         setConfigKeyRelevancyAnalysis(true);
@@ -40,7 +40,7 @@ public class BinarySearchTest  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "Binary(int[],int)", true);
+        check (GENERIC_PROPERTIES, "binary(int[],int)", true);
     }
 
 }

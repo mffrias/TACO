@@ -4,26 +4,32 @@ public class Absolute {
 
     /*
 Prompt:
-write  a java program and JML instructions that takes in an integer
-and returns the absolute value.
+write  a java program and JML instructions for the following code
+
+    //Bug 1 taken from bug1 forArielGodio
+
      */
 /*
 Store here the java code generated.
 */
 
-    /**
-     * @ public normal_behavior
-     * @ requires true;
-     * @ ensures \result == (x < 0 ? -x : x);
-     * @
-     */
-    public int absolute(int x) {
-        if (x >= 0) {
-            return x;
-        } else {
-            return -x;
-        }
+    /*@ public normal_behavior
+      @   ensures \result == num;
+      @   assignable \nothing;
+      @ also
+      @ public exceptional_behavior
+      @   signals (ArithmeticException e) num == Long.MIN_VALUE;
+      @   assignable \nothing;
+      @*/
+    public long absoluteLong(long num) {
+        if (0 <= num)
+            return num;
+        else
+            return -num;
     }
+
+
+
 /*
 
 
@@ -33,42 +39,20 @@ Store here the java code generated.
      */
 
     /*store here your opinion about the quality of the generated code
-    The generated code follows a good logic that seems to work with different edge cases.
+    The generated code follows a good logic that seems to work with different edge cases, the genAI did not change the strucuture of the buggy method, however the combination between code and specification did not throw any counterexample
      */
 
     /*store here the result of the analysis with TACO
-The analysis output: -2147483648
-     */
+     * Outcome                 : UNSAT: No failures were detected within the given scopes.
+     * Solving time            : 645     */
 
     /*if TACO's outcome was "SAT: A failure has been detected", store here
     the source code of the method in folder "generated" that describes the
     counterexample. Otherwise report "UNSAT".
-    public static void main(java.lang.String[] args) {
-    java.lang.String[] param_args_1;
-
-    param_args_1 = args;
-    {
-      genai.chatGPT.Absolute t_3;
-      int t_4;
-
-      t_3 = new genai.chatGPT.Absolute();
-      genai.chatGPT.Absolute var_1_a = t_3;
-      int var_2_num = -2147483648;
-
-      t_4 = var_1_a.absolute(var_2_num);
-      System.out.println(t_4);
-    }
-  }
-
+  UNSAT
 
      */
 
 
-    public static void main(String[] args) {
-//        Absolute a = new Absolute();
-//        int num = -2147483648;
-//        System.out.println(a.absolute(num));
-//    }
 
     }
-}

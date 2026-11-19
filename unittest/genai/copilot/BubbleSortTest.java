@@ -1,17 +1,18 @@
-package genai.chatGPT;
+package genai.copilot;
+
 import ar.edu.taco.regresion.CollectionTestBase;
 import ar.uba.dc.rfm.dynalloy.visualization.VizException;
 
-public class CombinationTest  extends CollectionTestBase {
+public class BubbleSortTest extends CollectionTestBase {
 
     @Override
     protected String getClassToCheck() {
-        return "genai.chatGPT.Combination";
+        return "copilot.BubbleSort";
     }
 
     private void config() throws VizException {
         // To solve imports
-        setConfigKeyRelevantClasses("genai.chatGPT.Combination");
+        setConfigKeyRelevantClasses("copilot.BubbleSort");
 
         // Scope
         setConfigKeyUseJavaArithmetic(true);
@@ -19,7 +20,7 @@ public class CombinationTest  extends CollectionTestBase {
         setConfigKeyInferScope(true);
         setConfigKeyObjectScope(0);
         setConfigKeyLoopUnroll(5);
-        setConfigKeyTypeScopes("genai.chatGPT.Combination:1");
+        setConfigKeyTypeScopes("copilot.BubbleSort:1");
 
         // Always true
         setConfigKeyRelevancyAnalysis(true);
@@ -40,9 +41,7 @@ public class CombinationTest  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "combinations(int, int)", true);
+        check(GENERIC_PROPERTIES,"bubbleSort(int[])",true);
     }
 
 }
-
-

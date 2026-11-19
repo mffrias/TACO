@@ -2,24 +2,29 @@ package gemini;
 
 public class Absolute {
 
-    /*
-Prompt:
-write  a java program and JML instructions that takes in an integer
-and returns the absolute value.
-     */
+
+//Prompt:Generate the JML specification for hte following method: public /*@ pure @*/ long absoluteLong(long num) {
+      //  if (0 <= num)
+       //     return num;
+     //   else
+        //    return -num;
+    //}
 /*
 Store here the java code generated.
 */
-    /*@ public normal_behavior
-      @ requires true;
-      @ ensures \result == ((i >= 0) ? i : -i);
-      @*/
-    public static int abs(int i) {
-        if (i >= 0) {
-            return i;
-        } else {
-            return -i;
-        }
+public /*@ pure @*/ long absoluteLong(long num)
+/*@
+  @ public normal_behavior
+  @ ensures (num >= 0) ==> (\result == num);
+  @ ensures (num < 0 && num != Long.MIN_VALUE) ==> (\result == -num);
+  @ ensures (num == Long.MIN_VALUE) ==> (\result == Long.MIN_VALUE);
+  @*/
+{
+    if (0 <= num)
+        return num;
+    else
+        return -num;
+}
     }
 
 
@@ -48,4 +53,4 @@ UNSAT
      */
 
 
-}
+

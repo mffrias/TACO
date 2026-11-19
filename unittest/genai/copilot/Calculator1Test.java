@@ -1,17 +1,18 @@
-package genai.chatGPT;
+package genai.copilot;
+
 import ar.edu.taco.regresion.CollectionTestBase;
 import ar.uba.dc.rfm.dynalloy.visualization.VizException;
 
-public class FactorialTest  extends CollectionTestBase {
+public class Calculator1Test extends CollectionTestBase {
 
     @Override
     protected String getClassToCheck() {
-        return "genai.chatGPT.Factorial";
+        return "copilot.Calculator";
     }
 
     private void config() throws VizException {
         // To solve imports
-        setConfigKeyRelevantClasses("genai.chatGPT.Factorial");
+        setConfigKeyRelevantClasses("copilot.Calculator");
 
         // Scope
         setConfigKeyUseJavaArithmetic(true);
@@ -19,7 +20,7 @@ public class FactorialTest  extends CollectionTestBase {
         setConfigKeyInferScope(true);
         setConfigKeyObjectScope(0);
         setConfigKeyLoopUnroll(5);
-        setConfigKeyTypeScopes("genai.chatGPT.Factorial:1");
+        setConfigKeyTypeScopes("copilot.Calculator:1");
 
         // Always true
         setConfigKeyRelevancyAnalysis(true);
@@ -40,9 +41,7 @@ public class FactorialTest  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "specFactorial(int)", true);
+        check(GENERIC_PROPERTIES,"calculate(int, int, char)",true);
     }
 
 }
-
-

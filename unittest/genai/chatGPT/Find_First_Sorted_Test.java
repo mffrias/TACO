@@ -40,7 +40,7 @@ public class Find_First_Sorted_Test  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "binarySearchFirst(int[],int)", true);
+        check (GENERIC_PROPERTIES, "findfirstinsorted(int[],int)", true);
     }
 
 }

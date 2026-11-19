@@ -13,30 +13,35 @@ Generate a JML specification for method public static int Binary(int[] arr, int 
 public class BinarySearch {
 
     /*@
-      requires arr != null && arr.length > 0;
-      requires (\forall int i; 0 <= i && i < arr.length - 1; arr[i] <= arr[i+1]);
-      ensures
-        (\result == -1 ==> (\forall int i; 0 <= i && i < arr.length; arr[i] != key)) &&
-        (\result != -1 ==> (0 <= \result && \result < arr.length && arr[\result] == key));
-      assignable \nothing;
+      requires arr != null;
+
+        requires arr.length != 0;
+        ensures \result == -1;
+
     @*/
     public static int Binary(int[] arr, int key) {
-        int low = 0;
-        int high = arr.length;
+        if (arr.length != 0) {
+            return -1;
+        } else {
+            int low = 0;
+            int high = arr.length;
+            int mid = high / 2;
 
-        while (low < high) {
-            int mid = (low + high) / 2;
-
-            if (arr[mid] == key) {
-                return mid;
-            } else if (arr[mid] < key) {
-                low = mid + 1;
-            } else {
-                high = mid;
+            //@ decreasing high - low;
+            while (low < high && arr[mid] != key) {
+                if (arr[mid] < key) {
+                    low = mid + 1;
+                } else {
+                    high = mid;
+                }
+                mid = low + (high - low) / 2;
             }
-        }
 
-        return -1;
+            if (low >= high) {
+                return -1;
+            }
+            return mid;
+        }
     }
 }
 /*store here your opinion about the quality of the generated spec
@@ -46,7 +51,7 @@ however it appears that it is harder to read and interpret.
  */
 
     /*store here your opinion about the quality of the generated code
-The generated code appears to be correct, changing variables as prompted and following the correct binary search logic.     */
+The generated code is incorrect    */
 
 /*store here the result of the analysis with TACO
 ** Outcome                 : UNSAT: No failures were detected within the given scopes.
@@ -58,5 +63,14 @@ The generated code appears to be correct, changing variables as prompted and fol
     /*if TACO's outcome was "SAT: A failure has been detected", store here
     the source code of the method in folder "generated" that describes the
     counterexample. Otherwise report "UNSAT".
-    UNSAT
+       * Outcome                 : UNSAT: No failures were detected within the given scopes.
+    * Solving time            : 20640
      */
+/*
+* comment on previous failed tests
+* 1)       behavior non_empty_array: ---> File "tests/genai/chatGPT/BinarySearch.java", line 18, character 15 error: Syntax error: unexpected token: behavior
+  2)      behavior empty_array:---> File "tests/genai/chatGPT/BinarySearch.java", line 21, character 15 error: Syntax error: unexpected token: behavior
+  3)       complete; took out complete; and disjoint; (not supported?)
+
+
+ * */

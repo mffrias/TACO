@@ -2,37 +2,29 @@ package gemini;
 
 public class copyArray {
 
-    /*@
-      @ public normal_behavior
-      @
-      @ // Preconditions:
-      @ // Both arrays must not be null.
-      @ requires a != null && b != null;
-      @
-      @ // The start index must be non-negative and not after the end index.
-      @ requires 0 <= iBegin && iBegin <= iEnd;
-      @
-      @ // The range [iBegin..iEnd] must be valid for both arrays.
-      @ requires iEnd < a.length && iEnd < b.length;
-      @
-      @ // Frame Condition:
-      @ // The method is only allowed to modify the elements of array 'a'
-      @ // within the specified range.
-      @ assignable a[iBegin..iEnd];
-      @
-      @ // Postconditions:
-      @ // Ensures that for every index in the range, the element in 'a'
-      @ // is now equal to the corresponding element in 'b'.
-      @ ensures (\forall int j; iBegin <= j && j <= iEnd; a[j] == b[j]);
-      @
-      @ // Ensures that all other elements of array 'a' outside the copied
-      @ // range remain unchanged.
-      @ ensures (\forall int j; 0 <= j && j < a.length && (j < iBegin || j > iEnd); a[j] == \old(a[j]));
-      @
+    /*@ public normal_behavior
+   @   requires b != null && a != null;
+   @   requires b != a;
+   @   requires 0 <= iBegin && iBegin <= iEnd + 1;
+   @   requires iEnd < b.length && iEnd < a.length;
+   @   assignable a[iBegin .. iEnd];
+   @   ensures (\forall int i; iBegin <= i && i <= iEnd; a[i] == \old(b[i]));
+   @   ensures (\forall int i; 0 <= i && i < iBegin; a[i] == \old(a[i]));
+   @   ensures (\forall int i; iEnd < i && i < a.length; a[i] == \old(a[i]));
+   @   assignable a[iBegin .. iEnd];
+   @*/
+    public static void CopyArray(int[] b, int iBegin, int iEnd, int[] a) {
+        int k = iBegin;
+
+    /*@ loop_invariant iBegin <= k && k <= iEnd + 1;
+      @ loop_invariant (\forall int i; iBegin <= i && i < k; a[i] == \old(b[i]));
+      @ loop_invariant (\forall int i; 0 <= i && i < iBegin; a[i] == \old(a[i]));
+      @ loop_invariant (\forall int i; iEnd < i && i < a.length; a[i] == \old(a[i]));
+      @ decreases iEnd - k + 1;
       @*/
-    public static void CopyArray(int[] b, int[] a, int iBegin, int iEnd) {
-        for (int k = iBegin; k <= iEnd; k++) {
+        while (iEnd - k >= 0) {
             a[k] = b[k];
+            k = k + 1;
         }
     }
 }

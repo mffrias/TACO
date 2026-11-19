@@ -10,8 +10,7 @@ public class FindFirstZero {
             		return -1;
         	} else {
             		int index = 0;
-            		//@ decreasing x.length - index;
-            		while (x.length + index > 0 && x[index] != 0) {//while (x.length - index > 0 && x[index] != 0) {
+            		while (x.length + index > 0 && x[index] != 0) {
                 		index = index + 1;
             		}
             		if (x.length - index == 0) {

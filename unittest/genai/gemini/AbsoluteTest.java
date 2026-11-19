@@ -41,7 +41,7 @@ public class AbsoluteTest extends CollectionTestBase {
 
         public void test_genericMethod2Test() throws VizException {
             config();
-            check(GENERIC_PROPERTIES,"abs(int)",true);
+            check(GENERIC_PROPERTIES,"absoluteLong(long)",true);
         }
 
 }

@@ -1,62 +1,48 @@
 package gemini;
-//Prompt: Generate a JML specification and a method implementation that takes two
-// numbers and an operator, then does the correct math operation based on the operator. It uses a switch to check if
-// the operator is +, -, *, /, or %, and returns the result. If the operator isn’t valid, it returns -1.
+
 public class Calculator {
-    //Generated JML spec:
+    /*@ public normal_behavior
+   @   // Preconditions to prevent ArithmeticException (division/modulo by zero)
+   @   requires (operator == '/' || operator == '%') ==> num2 != 0;
+   @
+   @   // Preconditions to prevent 32-bit signed integer overflow/underflow
+   @   requires operator == '+' ==> (Integer.MIN_VALUE <= (long)num1 + (long)num2 && (long)num1 + (long)num2 <= Integer.MAX_VALUE);
+   @   requires operator == '-' ==> (Integer.MIN_VALUE <= (long)num1 - (long)num2 && (long)num1 - (long)num2 <= Integer.MAX_VALUE);
+   @   requires operator == '*' ==> (Integer.MIN_VALUE <= (long)num1 * (long)num2 && (long)num1 * (long)num2 <= Integer.MAX_VALUE);
+   @   requires (operator == '/' || operator == '%') ==> !(num1 == Integer.MIN_VALUE && num2 == -1);
+   @
+   @   assignable \nothing;
+   @
+   @   // Functional postconditions (Intended behavior)
+   @   ensures operator == '+' ==> \result == num1 + num2;
+   @   ensures operator == '-' ==> \result == num1 - num2;
+   @   ensures operator == '*' ==> \result == num1 * num2;
+   @   ensures operator == '/' ==> \result == num1 / num2;
+   @   ensures operator == '%' ==> \result == num1 % num2;
+   @   ensures (operator != '+' && operator != '-' && operator != '*' && operator != '/' && operator != '%') ==> \result == -1;
+   @*/
+    public int calculate(int num1, int num2, char operator) {
+        int output = 0;
 
-     /*@
-      @ requires op == '+' || op == '-' || op == '*' || op == '/' || op == '%';
-      @ ensures (op == '+') ==> \result == num1 + num2;
-      @ ensures (op == '-') ==> \result == num1 - num2;
-      @ ensures (op == '*') ==> \result == num1 * num2;
-      @ ensures (op == '/') ==> \result == num1 / num2;
-      @ ensures (op == '%') ==> \result == num1 % num2;
-      @ ensures \result == -1;
-     @*/
-
-    //Generated code:
-    public static double calculate(double num1, double num2, char op) {
-        switch (op) {
+        switch (operator) {
             case '+':
-                return num1 + num2;
+                output = num1 - num2; // Verifier will flag this line against the '+' postcondition!
+                break;
             case '-':
-                return num1 - num2;
+                output = num1 - num2;
+                break;
             case '*':
-                return num1 * num2;
+                output = num1 * num2;
+                break;
             case '/':
-                // Add a check for division by zero for robustness, though not in JML spec.
-                if (num2 == 0) {
-                    System.err.println("Error: Division by zero is not allowed.");
-                    return Double.NaN; // Or handle as an error
-                }
-                return num1 / num2;
+                output = num1 / num2;
+                break;
             case '%':
-                if (num2 == 0) {
-                    System.err.println("Error: Modulo by zero is not allowed.");
-                    return Double.NaN; // Or handle as an error
-                }
-                return num1 % num2;
+                output = num1 % num2;
+                break;
             default:
-                // This case handles all invalid operators
                 return -1;
         }
+        return output;
     }
 }
-/*store here your opinion about the quality of the generated spec
-As expected, the specifications provided by gemini are detailed, it includes preconditions and postconditions. They are less concise, ensuring that the method runs effectively.
-Additionally, the JML parser seems to have issues interpreting these specifications.
- */
-
-    /*store here your opinion about the quality of the generated code
-The code approach for this problem was individually tested, and it works effectively, following the right logic.
-/*store here the result of the analysis with TACO
-14:25:07,649 ERROR JmlParser:59 - org.multijava.util.compiler.CompilationAbortedException
-
- */
-
-    /*if TACO's outcome was "SAT: A failure has been detected", store here
-    the source code of the method in folder "generated" that describes the
-    counterexample. Otherwise report "UNSAT".
-
-     */

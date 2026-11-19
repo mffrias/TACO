@@ -40,7 +40,7 @@ public class FindFirstZeroTest  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "FindZero(int[])", true);
+        check (GENERIC_PROPERTIES, "findFirstZero(int[])", true);
     }
 
 }

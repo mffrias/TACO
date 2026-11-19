@@ -40,7 +40,7 @@ public class copyArrayTest  extends CollectionTestBase {
 
     public void test_genericMethod2Test() throws VizException {
         config();
-        check (GENERIC_PROPERTIES, "CopyArray(int[], int[],int,int)", true);
+        check (GENERIC_PROPERTIES, "CopyArray(int[],int,int,int[])", true);
     }
 
 }

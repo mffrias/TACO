@@ -2,37 +2,48 @@ package gemini;
 
 public class BinarySearch {
 
-    /*@ public normal_behavior
-      @ requires arr != null;
-      @ requires \typeof(arr) == \type(int[]);
-      @ requires \nonnullelements(arr);
-      @ requires (\forall int i; 0 <= i && i < arr.length - 1; arr[i] <= arr[i+1]); // Array must be sorted in ascending order
-      @ ensures (\result == -1) ==> !(\exists int i; 0 <= i && i < arr.length; arr[i] == key);
-      @ ensures (\result != -1) ==> (0 <= \result && \result < arr.length && arr[\result] == key);
-      @ assignable \nothing;
-      @*/
-    public static int Binary(int[] arr, int key) {
-        int low = 0;
-        int high = arr.length - 1;
+    /*@ requires arr != null;
+  @ // Assumes the array is sorted in ascending order for binary search
+  @ requires (\forall int i; 0 <= i && i < arr.length - 1; arr[i] <= arr[i+1]);
+  @
+  @ // Note on implementation bug: If arr.length != 0, the function immediately returns -1.
+  @ // The formal specification reflects the behavior of the provided implementation:
+  @ ensures arr.length != 0 ==> \result == -1;
+  @
+  @ // If arr is empty (arr.length == 0), the search returns -1
+  @ ensures arr.length == 0 ==> \result == -1;
+  @
+  @ // General correctness specification for standard binary search behavior:
+  @ ensures \result != -1 ==> (0 <= \result && \result < arr.length && arr[\result] == key);
+  @ ensures \result == -1 ==> (\forall int i; 0 <= i && i < arr.length; arr[i] != key);
+  @*/
+    public static int binary(int[] arr, int key) {
+        if (arr.length != 0)  {
+            return -1;
+        } else {
+            int low = 0;
+            int high = arr.length;
+            int mid =  high / 2;
 
-        /*@ loop_invariant 0 <= low && low <= high + 1 && high < arr.length;
-          @ loop_invariant (\forall int i; 0 <= i && i < low; arr[i] < key);
-          @ loop_invariant (\forall int i; high < i && i < arr.length; arr[i] > key);
-          @ loop_invariant (\exists int i; low <= i && i <= high; arr[i] == key) ==> (\exists int i; 0 <= i && i < arr.length; arr[i] == key);
-          @ decreases high - low;
+        /*@ maintaining 0 <= low && low <= high && high <= arr.length;
+          @ maintaining (low < high) ==> (0 <= mid && mid < arr.length);
+          @ maintaining (\forall int i; 0 <= i && i < arr.length;
+          @               (i < low || i >= high) ==> arr[i] != key);
+          @ decreasing high - low;
           @*/
-        while (low <= high) { // Changed condition to low <= high to correctly handle single-element arrays or when key is at the boundaries
-            int mid = low + (high - low) / 2; // Prevents potential overflow for large low and high
-
-            if (arr[mid] == key) {
-                return mid;
-            } else if (arr[mid] < key) {
-                low = mid + 1; // Move low past mid
-            } else { // arr[mid] > key
-                high = mid - 1; // Move high before mid
+            while (low < high && arr[mid] != key) {
+                if (arr[mid] < key) {
+                    low = mid + 1;
+                } else {
+                    high = mid;
+                }
+                mid = low + (high - low) / 2;
             }
+            if (low >= high) {
+                return -1;
+            }
+            return mid;
         }
-        return -1; // Key not found
     }
 }
 

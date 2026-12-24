@@ -66,7 +66,7 @@ public class DefaultConstructorSimplifier extends JmlAstClonerStatementVisitor {
 			CClassType[] noExceptions = new CClassType[]{};
 			JConstructorBlock theBody = new JConstructorBlock(self.getTokenReference(), new JStatement[]{});
 			JmlConstructorDeclaration jmlConstructorDeclaration = 
-					JmlConstructorDeclaration.makeInstance(newJmlClassDeclaration.getTokenReference(), newJmlClassDeclaration.modifiers(), 
+					JmlConstructorDeclaration.makeInstance(newJmlClassDeclaration.getTokenReference(), 1L,
 							newJmlClassDeclaration.ident(), noParams, noExceptions, theBody, self.javadocComment(), new JavaStyleComment[0], null);
 			newJmlClassDeclaration.setDefaultConstructor(jmlConstructorDeclaration);
 			newJmlClassDeclaration.methods().add(jmlConstructorDeclaration);	

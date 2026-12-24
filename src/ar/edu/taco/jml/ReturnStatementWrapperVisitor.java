@@ -32,6 +32,20 @@ public class ReturnStatementWrapperVisitor extends JmlAstClonerStatementVisitor 
 		} else {
 			self.body().accept(this);
 			newBody = (JBlock) this.getStack().pop();
+			if (!self.returnType().isVoid()){
+				JExpression defaultValueExpre = null;
+				if (self.returnType().isReference())
+					defaultValueExpre = new JNullLiteral(self.getTokenReference());
+				if (self.returnType().isOrdinal())
+					defaultValueExpre = new JOrdinalLiteral(self.getTokenReference(), "0");
+				if (self.returnType().isFloatingPoint())
+					defaultValueExpre = new JRealLiteral(self.getTokenReference(), "0f");
+				if (self.returnType().isBoolean())
+					defaultValueExpre = new JBooleanLiteral(self.getTokenReference(), false);
+
+				JReturnStatement returnStatement = new JReturnStatement(self.getTokenReference(), defaultValueExpre, null);
+				newBody = new JBlock(self.getTokenReference(), new JStatement[]{newBody, returnStatement}, null);
+			}
 		}
 
 		JmlMethodSpecification methodSpecification;
@@ -42,20 +56,6 @@ public class ReturnStatementWrapperVisitor extends JmlAstClonerStatementVisitor 
 			methodSpecification = null;
 		}
 
-		if (!self.returnType().isVoid()){
-			JExpression defaultValueExpre = null;
-			if (self.returnType().isReference())
-				defaultValueExpre = new JNullLiteral(self.getTokenReference());
-			if (self.returnType().isOrdinal())
-				defaultValueExpre = new JOrdinalLiteral(self.getTokenReference(), "0");
-			if (self.returnType().isFloatingPoint())
-				defaultValueExpre = new JRealLiteral(self.getTokenReference(), "0f");
-			if (self.returnType().isBoolean())
-				defaultValueExpre = new JBooleanLiteral(self.getTokenReference(), false);
-
-			JReturnStatement returnStatement = new JReturnStatement(self.getTokenReference(), defaultValueExpre, null);
-			newBody = new JBlock(self.getTokenReference(), new JStatement[]{newBody, returnStatement}, null);
-		}
 		self.setBody(newBody);
 
 		if (methodSpecification != null) {

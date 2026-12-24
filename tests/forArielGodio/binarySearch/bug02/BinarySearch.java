@@ -27,15 +27,5 @@ public class BinarySearch {
             return mid;
         }
     }
-    
-    
-    public static void main(String[] args) {
-        forArielGodio.binarySearch.bug02.BinarySearch instance = null;
-        int[] arr = new int[1];
-        int key = 443114814;
-        // Parameter Initialization
-        arr[0] = -1;
-        System.out.println(binary(arr, key));
 
-	}
 }

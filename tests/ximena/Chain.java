@@ -2,16 +2,15 @@ package ximena;
 
 public class Chain {
 
-    /*@ nullable @*/ public Chain left;
+    public /*@ nullable @*/ Chain left;
 
-    /*@ pure @*/
+
     public boolean hasLeft() {
         return this.left != null;
     }
 
     /*@ requires p != null;
       @ requires p.left == null || p.left.left == null;
-      @ assignable \nothing;
       @ ensures \result == p;
       @*/
     public Chain walkViaCall(Chain p) {
@@ -22,10 +21,10 @@ public class Chain {
     }
 
     /*@ requires p != null;
-      @ requires p.left == null || p.left.left == null;
-      @ assignable \nothing;
-      @ ensures \result == p;
-      @*/
+    @ requires p.left == null || p.left.left == null;
+    @ assignable \nothing;
+    @ ensures \result == p;
+    @*/
     public Chain walkViaField(Chain p) {
         while (p.left != null) {
             p = p.left;
@@ -38,6 +37,7 @@ public class Chain {
         i++;
         return i;
     }
+
     //@ requires true;
     //@ ensures \result == i+2;
     public int testingNameNormalizer( int i){
@@ -45,4 +45,5 @@ public class Chain {
         this.inc(i);
         return i;
     }
+
 }

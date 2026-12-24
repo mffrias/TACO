@@ -59,6 +59,7 @@ public class WhileRemoverSimplifier extends JmlAstClonerStatementVisitor {
 
 	private int whileIndex = 0;
 
+	private static int indexForWhileConditionVariable = 0;
 
 	public void increaseWhileIndex() {
 		this.whileIndex++;
@@ -95,12 +96,20 @@ public class WhileRemoverSimplifier extends JmlAstClonerStatementVisitor {
 		JStatement unrolledWhile = unrollWhileLoop(self.cond(), body, this.getWhileIndex(), numLoopUnrolls, variableCollector.getLocalVars());
 //		JAssertStatement finalAssert = new JAssertStatement(body.getTokenReference(), new JUnaryExpression(body.getTokenReference(), 13, self.cond()), null, body.getComments());
 
-		JmlAssumeStatement finalAssume = new JmlAssumeStatement(body.getTokenReference(), true, new JmlPredicate(new JmlSpecExpression(new JUnaryExpression(body.getTokenReference(), 13, self.cond()))), null, body.getComments());
+		String varForConditionName = "varForConditionInWhileRemover";
+		String varForConditionNameWithIndex = varForConditionName + WhileRemoverSimplifier.indexForWhileConditionVariable++;
+
+		JVariableDefinition variableDefinition = new JVariableDefinition(self.getTokenReference(), 0, self.cond().getType(), varForConditionNameWithIndex, self.cond());
+		JVariableDeclarationStatement variableDeclarationStatement = new JVariableDeclarationStatement(self.getTokenReference(), variableDefinition, new JavaStyleComment[0]);
+
+		JLocalVariableExpression theVar = new JLocalVariableExpression(self.getTokenReference(), variableDefinition );
+		JmlAssumeStatement finalAssume = new JmlAssumeStatement(body.getTokenReference(), true, new JmlPredicate(new JmlSpecExpression(new JUnaryExpression(body.getTokenReference(), 13, theVar))), null, body.getComments());
 
 
-		JStatement[] newBlockBody = new JStatement[2];
+		JStatement[] newBlockBody = new JStatement[3];
 		newBlockBody[0] = unrolledWhile;
-		newBlockBody[1] = finalAssume;
+		newBlockBody[1] = variableDeclarationStatement;
+		newBlockBody[2] = finalAssume;
 		JBlock newBlock = new JBlock(body.getTokenReference(), newBlockBody, body.getComments());
 		this.getStack().push(newBlock);
 	}

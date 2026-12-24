@@ -29,8 +29,8 @@ public class ForArielGodioAbsoluteBug01Test extends CollectionTestBase {
 		setConfigKeyUseJavaSBP(false);
 		setConfigKeyUseTightUpperBounds(false);
 		setConfigKeyTypeScopes("forArielGodio.absolute.bug01.Absolute:1");
-		checkAndRunSpecIfFaulty(GENERIC_PROPERTIES, "absoluteInt(int)");
-		//check(GENERIC_PROPERTIES,"absoluteInt(int)",true);
+//		checkAndRunSpecIfFaulty(GENERIC_PROPERTIES, "absoluteInt(int)");
+		check(GENERIC_PROPERTIES,"forArielGodio_absolute_bug01_Absolute_absoluteInt(int)",true);
 	}
 
 	public void test_genericMethod2Test() throws VizException {
@@ -51,6 +51,6 @@ public class ForArielGodioAbsoluteBug01Test extends CollectionTestBase {
 		setConfigKeyUseJavaSBP(false);
 		setConfigKeyUseTightUpperBounds(false);
 		setConfigKeyTypeScopes("forArielGodio.absolute.bug01.Absolute:1");
-		check(GENERIC_PROPERTIES,"absoluteLong(long)",true);
+		check(GENERIC_PROPERTIES,"forArielGodio_absolute_bug01_Absolute_absoluteLong(long)",true);
 	}
 }

@@ -1,6 +1,5 @@
 package forArielGodio.absolute.bug01;
 
-import escj.test20B.A;
 
 public class Absolute {
 
@@ -19,6 +18,7 @@ public class Absolute {
 
 	/*@    ensures (0L <= \old(num) && \old(num) <= Long.MAX_VALUE) ==> \result == num;
 	  @    ensures (Long.MIN_VALUE < \old(num) && \old(num) < 0L) ==> \result == -num;
+	  @    ensures \result  >= 0;
 	  @*/
 	public /*@ pure @*/ long absoluteLong(long num) {
 		if (0 <= num)
@@ -27,8 +27,8 @@ public class Absolute {
 			return -num;
 	}
 
-	public static void main(String[] args){
-		Absolute a = new Absolute();
-		System.out.println(a.absoluteInt(-127));
-	}
+//	public static void main(String[] args){
+//		Absolute a = new Absolute();
+//		System.out.println(a.absoluteInt(-127));
+//	}
 }

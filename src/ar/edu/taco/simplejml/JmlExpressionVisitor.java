@@ -2322,6 +2322,7 @@ public class JmlExpressionVisitor extends JmlBaseExpressionVisitor {
 		jmlSpecExpression.expression().accept(this);
 	}
 
+
 	@Override
 	public void visitJmlSpecQuantifiedExpression(
 			JmlSpecQuantifiedExpression jmlSpecQuantifiedExpression) {

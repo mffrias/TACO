@@ -24,10 +24,7 @@ import java.util.List;
 import java.util.Stack;
 
 import org.apache.log4j.Logger;
-import org.jmlspecs.checker.JmlAssumeStatement;
-import org.jmlspecs.checker.JmlLoopInvariant;
-import org.jmlspecs.checker.JmlSpecCase;
-import org.jmlspecs.checker.JmlSpecification;
+import org.jmlspecs.checker.*;
 import org.multijava.mjc.JAssertStatement;
 import org.multijava.mjc.JBlock;
 import org.multijava.mjc.JCatchClause;
@@ -192,6 +189,19 @@ public class JmlAstTransverseStatementVisitor extends JmlBaseVisitor {
 			}
 		}
 	}
+
+
+	@Override
+	public void visitJmlExtendingSpecification(JmlExtendingSpecification self) {
+		log.debug("Visiting: " + self.getClass().getName());
+
+		if (self.hasSpecCases()) {
+			for (JmlSpecCase jmlSpecCase : self.specCases()) {
+				jmlSpecCase.accept(this);
+			}
+		}
+	}
+
 
 	//	@Override
 	//	public void visitJmlExceptionalSpecCase(JmlExceptionalSpecCase self) {

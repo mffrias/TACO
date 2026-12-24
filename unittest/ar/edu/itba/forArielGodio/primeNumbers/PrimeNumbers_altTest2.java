@@ -47,7 +47,7 @@ public class PrimeNumbers_altTest2 extends CollectionTestBase {
 
   public void test_genericMethod2Test() throws VizException {
     config();
-    check(GENERIC_PROPERTIES,"generatePrimes(int)",true);
+    check(GENERIC_PROPERTIES,"forArielGodio_primeNumbers_PrimeNumbers_primeList(int)",true);
   }
 
 }

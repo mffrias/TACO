@@ -29,6 +29,6 @@ public class ForArielGodioAddLoopBug02Test extends CollectionTestBase {
 		setConfigKeyUseJavaSBP(false);
 		setConfigKeyUseTightUpperBounds(false);
 		setConfigKeyTypeScopes("forArielGodio.addLoop.bug02.AddLoop:1");
-		check(GENERIC_PROPERTIES,"addLoop(int, int)",true);
+		check(GENERIC_PROPERTIES,"forArielGodio_addLoop_bug02_AddLoop_addLoop(int, int)",true);
 	}
 }

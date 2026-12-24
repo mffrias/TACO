@@ -359,7 +359,7 @@ public class RacPrettyPrinter2 extends MjcPrettyPrinter implements RacVisitor {
 	 * Prints a JML method declaration in Racc. As the Mjcvisitor can't deal
 	 * with \bigint, this method is create.
 	 * 
-	 * @see MjcPrettyPrinter#visitMethodDeclaration()
+	 * @see MjcPrettyPrinter
 	 */
 	public void visitRacJmlMethodDeclaration(/* @non_null@ */JmlMethodDeclaration self) {
 		long modifiers = self.modifiers();
@@ -1155,7 +1155,7 @@ public class RacPrettyPrinter2 extends MjcPrettyPrinter implements RacVisitor {
 				offset += TAB_SIZE;
 			}
 			for (int i = 0; i < specCases.length; i++) {
-				if (i != 0) {
+				if (i != 0 || self instanceof JmlExtendingSpecification) {
 					offset -= TAB_SIZE;
 					newLineOffset();
 					print("also");

@@ -114,16 +114,25 @@ public class ActualParameterNormalizerVisitor extends JmlAstClonerStatementVisit
 		}
 		
 		JVarSubstitutorVisitor visitor = new JVarSubstitutorVisitor(binding);
-		self.body().accept(visitor);
-		JBlock newBody = (JBlock)visitor.getStack().pop();
-		
-		JStatement[] newStatements = new JStatement[newVarDefs.size() + 1];
+		JBlock newBody = null;
+		JStatement[] newStatements = null;
+		JBlock extendedBody = null;
+		if (!self.isAbstract()) {
+			self.body().accept(visitor);
+			newBody = (JBlock) visitor.getStack().pop();
+			newStatements = new JStatement[newVarDefs.size() + 1];
+			newStatements[newVarDefs.size()] = newBody;
+			extendedBody = new JBlock(self.body().getTokenReference(), newStatements, self.body().getComments());
+		} else {
+			newStatements = new JStatement[newVarDefs.size()];
+		}
+
 		for (int idx = 0; idx < newVarDefs.size(); idx++){
 			newStatements[idx] = newVarDefs.get(idx);
 		}
-		newStatements[newVarDefs.size()] = newBody;
 
-		JBlock extendedBody = new JBlock(self.body().getTokenReference(), newStatements, self.body().getComments());
+
+
 		JmlMethodDeclaration newSelf = JmlMethodDeclaration.makeInstance(self.getTokenReference(), self.modifiers(), self.typevariables(), self.returnType(), self.ident(), self.parameters(), self.getExceptions(), extendedBody, self.javadocComment(), null, self.methodSpecification());
 		this.getStack().push(newSelf);
 

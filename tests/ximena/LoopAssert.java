@@ -2,7 +2,7 @@ package ximena;
 
 public class LoopAssert {
 
-    //@ requires j > 7;
+    //@ requires true;
     //@ ensures \result == 0;
     //@signals (AssertionError a) false;
     public int loop(int j){

@@ -140,11 +140,13 @@ public class ASTSimplifierManager {
 
 		JCompilationUnitType compilation_unit = input_compilation_unit;
 		for (JmlAstClonerStatementVisitor simplifier : simplifiers) {
+
+//			List<JCompilationUnitType> compUnits0 = new LinkedList<JCompilationUnitType>();
+//			compUnits0.add(compilation_unit);
+//			List<String> files0 = write_simplified_compilation_units(compUnits0);
+
 			compilation_unit.accept(simplifier);
 			compilation_unit = (JCompilationUnitType) simplifier.getStack().pop();
-
-
-
 			List<JCompilationUnitType> compUnits = new LinkedList<JCompilationUnitType>();
 			compUnits.add(compilation_unit);
 			List<String> files = write_simplified_compilation_units(compUnits);

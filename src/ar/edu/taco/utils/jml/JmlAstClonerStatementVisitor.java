@@ -24,41 +24,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
 
-import org.jmlspecs.checker.JmlAssertStatement;
-import org.jmlspecs.checker.JmlAssignableClause;
-import org.jmlspecs.checker.JmlAssignmentStatement;
-import org.jmlspecs.checker.JmlAssumeStatement;
-import org.jmlspecs.checker.JmlClassDeclaration;
-import org.jmlspecs.checker.JmlCompilationUnit;
-import org.jmlspecs.checker.JmlConstraint;
-import org.jmlspecs.checker.JmlConstructorDeclaration;
-import org.jmlspecs.checker.JmlEnsuresClause;
-import org.jmlspecs.checker.JmlExceptionalBehaviorSpec;
-import org.jmlspecs.checker.JmlExceptionalSpecBody;
-import org.jmlspecs.checker.JmlExceptionalSpecCase;
-import org.jmlspecs.checker.JmlFieldDeclaration;
-import org.jmlspecs.checker.JmlGeneralSpecCase;
-import org.jmlspecs.checker.JmlGenericSpecBody;
-import org.jmlspecs.checker.JmlGenericSpecCase;
-import org.jmlspecs.checker.JmlInformalExpression;
-import org.jmlspecs.checker.JmlInterfaceDeclaration;
-import org.jmlspecs.checker.JmlInvariant;
-import org.jmlspecs.checker.JmlLoopStatement;
-import org.jmlspecs.checker.JmlMethodDeclaration;
-import org.jmlspecs.checker.JmlMethodSpecification;
-import org.jmlspecs.checker.JmlNormalBehaviorSpec;
-import org.jmlspecs.checker.JmlNormalSpecBody;
-import org.jmlspecs.checker.JmlNormalSpecCase;
-import org.jmlspecs.checker.JmlPredicate;
-import org.jmlspecs.checker.JmlRefinePrefix;
-import org.jmlspecs.checker.JmlRepresentsDecl;
-import org.jmlspecs.checker.JmlRequiresClause;
-import org.jmlspecs.checker.JmlSetStatement;
-import org.jmlspecs.checker.JmlSignalsClause;
-import org.jmlspecs.checker.JmlSignalsOnlyClause;
-import org.jmlspecs.checker.JmlSpecBodyClause;
-import org.jmlspecs.checker.JmlSpecCase;
-import org.jmlspecs.checker.JmlSpecification;
+import ar.edu.taco.jml.ReturnStatementWrapperVisitor;
+import org.jmlspecs.checker.*;
 import org.multijava.mjc.CClass;
 import org.multijava.mjc.CCompilationUnit;
 import org.multijava.mjc.CType;
@@ -324,6 +291,26 @@ public class JmlAstClonerStatementVisitor extends JmlBaseVisitor {
 
 		this.getStack().push(newSelf);
 	}
+
+
+	public void visitJmlExtendingSpecification(JmlExtendingSpecification self) {
+		JmlExtendingSpecification newSelf;
+		if (self.hasSpecCases()) {
+			List<JmlSpecCase> jmlSpecCases = null;
+			jmlSpecCases = new ArrayList<JmlSpecCase>();
+
+			for (JmlSpecCase jmlSpecCase : self.specCases()) {
+				jmlSpecCase.accept(this);
+				jmlSpecCases.add((JmlSpecCase) this.getStack().pop());
+			}
+			newSelf = new JmlExtendingSpecification(new JmlSpecification(self.getTokenReference(), jmlSpecCases.toArray(new JmlSpecCase[0]), self.redundantSpec()));
+		} else {
+			throw new TacoException("This is an extending specification and is failing");
+		}
+
+		this.getStack().push(newSelf);
+	}
+
 
 	@Override
 	public void visitJmlAssignmentStatement(JmlAssignmentStatement self) {
@@ -704,7 +691,6 @@ public void visitJmlInvariant(JmlInvariant self) {
 	JmlInvariant newSelf = new JmlInvariant(self.getTokenReference(), self.modifiers(), self.isRedundantly(), self.predicate());
 	this.getStack().push(newSelf);
 }
-
 
 
 // ----------------------------------------------------------------------

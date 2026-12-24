@@ -29,7 +29,7 @@ public class ForArielGodioBinarySeachBug02Test extends CollectionTestBase {
 		setConfigKeyUseJavaSBP(false);
 		setConfigKeyUseTightUpperBounds(false);
 		setConfigKeyTypeScopes("forArielGodio.binarySearch.bug02.BinarySearch:1");
-		check(GENERIC_PROPERTIES,"binary(int[], int)",true);
+		check(GENERIC_PROPERTIES,"forArielGodio_binarySearch_bug02_BinarySearch_binary(int[], int)",true);
 	}
 
 }

@@ -91,6 +91,11 @@ public class FNBlockVisitor extends SpecSimplifierClassBaseVisitor {
 	
 	@Override
 	public void visitJmlFieldDeclaration(JmlFieldDeclaration self) {
+//		if (self.isRefiningMember()){
+//			System.out.println("is refining " + self.ident() + " in class " + this.currentClassName );
+//		} else {
+//			System.out.println("is NOT refining " + self.ident()  + " in class " + this.currentClassName);
+//		}
 	    String className = FieldRenameUtil
 	            .extractClassNameForFieldRenameSupport(self.getField());
 	    String new_name;

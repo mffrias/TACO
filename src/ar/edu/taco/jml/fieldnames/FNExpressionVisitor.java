@@ -46,7 +46,8 @@ public class FNExpressionVisitor extends JmlAstClonerExpressionVisitor {
 			JClassFieldExpression fieldExpression = (JClassFieldExpression) this.getArrayStack().pop();
 			String newFieldName ;
 			if (fieldExpression.prefix() instanceof JThisExpression) {
-				newFieldName = FieldRenameUtil.renamedName(this.currentClassName, fieldExpression.ident());
+				String ownerClassName = self.getField().owner().qualifiedName().replace('/', '_');
+				newFieldName = FieldRenameUtil.renamedName(ownerClassName, fieldExpression.ident());
 			} else {
 
 				String ownerClassName = FieldRenameUtil.extractClassNameForFieldRenameSupport(self.getField());

@@ -510,6 +510,7 @@ public class JmlAstClonerExpressionVisitor extends JmlBaseVisitor {
 			prefix = this.getArrayStack().pop();
 		}
 
+		CClass fieldType = self.getField().owner();
 		JClassFieldExpression newSelf = new JClassFieldExpression(self.getTokenReference(), prefix, self.ident());
 		newSelf.setField(self.getField());
 		newSelf.setType(self.getType());

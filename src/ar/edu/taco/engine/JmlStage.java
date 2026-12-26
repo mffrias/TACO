@@ -65,7 +65,7 @@ public class JmlStage implements ITacoStage {
 	public void execute() {
 		ASTSimplifierManager.isCheckAndAfterRunSpec = isCheckAndAfterRunSpec;
 
-		ASTSimplifierManager aAstSimplifierManager = new ASTSimplifierManager();
+		ASTSimplifierManager aAstSimplifierManager = new ASTSimplifierManager(this.compilation_units);
 
 		List<JCompilationUnitType> newAsts = simplify_compilation_units(aAstSimplifierManager);
 

@@ -79,7 +79,16 @@ public class JmlAstClonerStatementVisitor extends JmlBaseVisitor {
 		return stack;
 	}
 
+	private Object complementaryInfo = null;
 
+
+	public void setComplementaryInfo(Object info){
+		this.complementaryInfo = info;
+	}
+
+	public Object getComplementaryInfo(){
+		return this.complementaryInfo;
+	}
 
 	@SuppressWarnings("unchecked")
 	@Override

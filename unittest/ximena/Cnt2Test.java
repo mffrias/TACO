@@ -29,7 +29,7 @@ public class Cnt2Test extends CollectionTestBase {
         setConfigKeyRemoveQuantifiers(true);
         setConfigKeyUseJavaSBP(false);
         setConfigKeyUseTightUpperBounds(false);
-        setConfigKeyTypeScopes("ximena.Cnt2:5");
+        setConfigKeyTypeScopes("ximena.Cnt:5, ximena.Cnt2:5");
         check(GENERIC_PROPERTIES,"ximena_Cnt2_bump()",false);
     }
 

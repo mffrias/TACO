@@ -32,6 +32,7 @@ import ar.edu.taco.jml.block.methodBodySimplifier;
 import ar.edu.taco.jml.loop.*;
 import ar.edu.taco.utils.FileUtils;
 import org.apache.log4j.Logger;
+import org.jmlspecs.checker.JmlCompilationUnit;
 import org.jmlspecs.checker.JmlSourceMethod;
 import org.jmlspecs.jmlrac.JavaAndJmlPrettyPrint2;
 import org.multijava.mjc.JCompilationUnitType;
@@ -57,14 +58,17 @@ public class ASTSimplifierManager {
 	private static Logger log = Logger.getLogger(ASTSimplifierManager.class);
 	private List<JmlAstClonerStatementVisitor> simplifiers;
 
+	private List<JCompilationUnitType> compilationUnits = null;
+
 	private final JmlToSimpleJmlContext jmlToSimpleJmlContext;
 
-	public ASTSimplifierManager() {
+	public ASTSimplifierManager(List<JCompilationUnitType> types) {
 		this.jmlToSimpleJmlContext = new JmlToSimpleJmlContext();
 		// order of simplifiers
 		this.simplifiers = new ArrayList<JmlAstClonerStatementVisitor>();
-
-
+		InheritedSpecsAndInvariantsSimplifier inheritSpecsAndInvs = new InheritedSpecsAndInvariantsSimplifier();
+		inheritSpecsAndInvs.setComplementaryInfo(types);
+		simplifiers.add(inheritSpecsAndInvs);
 		simplifiers.add(new ForRemoverVisitor());
 		simplifiers.add(new BreakRemoverSimplifier());
 		simplifiers.add(new WhileRemoverSimplifier());
@@ -95,8 +99,13 @@ public class ASTSimplifierManager {
 		return this.jmlToSimpleJmlContext;
 	}
 
+	public void setCompilationUnits(List<JCompilationUnitType> compilationUnits) {
+		this.compilationUnits = compilationUnits;
+	}
 
-
+	public List<JCompilationUnitType> getCompilationUnits(){
+		return compilationUnits;
+	}
 
 	private String makeCanonicalPath() {
 		String output_dir = TacoConfigurator.getInstance().getOutputDir() ;

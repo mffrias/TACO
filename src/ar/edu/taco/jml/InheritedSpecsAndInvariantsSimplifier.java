@@ -52,9 +52,11 @@ public class InheritedSpecsAndInvariantsSimplifier extends JmlAstClonerStatement
 
 			// Identify the Inhertited Type
 			for (JCompilationUnitType t : (List<JCompilationUnitType>) this.getComplementaryInfo()) {
+				assert t.typeDeclarations().length == 1;
 				for (JTypeDeclarationType td : t.typeDeclarations()) {
 					if (td.getCClass().qualifiedName().equals(superTypeName)){
-						superType = td;
+						t.accept(this);
+						superType = (JTypeDeclarationType)((JmlCompilationUnit) this.getStack().pop()).typeDeclarations()[0];
 						break;
 					}
 				}

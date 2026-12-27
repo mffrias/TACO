@@ -5,10 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ar.edu.jdynalloy.ast.JDynAlloyModule;
-import ar.edu.jdynalloy.ast.JObjectInvariant;
-import ar.edu.jdynalloy.ast.JProgramDeclaration;
-import ar.edu.jdynalloy.ast.JVariableDeclaration;
+import ar.edu.jdynalloy.ast.*;
 import ar.edu.jdynalloy.xlator.ObjectCreationCounter;
 import ar.edu.taco.TacoConfigurator;
 import ar.edu.taco.TacoCustomScope;
@@ -25,6 +22,7 @@ import ar.edu.taco.simplejml.builtin.JavaPrimitiveIntegerValue;
 import ar.edu.taco.simplejml.builtin.JavaPrimitiveLongValue;
 import ar.uba.dc.rfm.alloy.ast.formulas.AlloyFormula;
 import ar.uba.dc.rfm.alloy.ast.formulas.FormulaVisitor;
+import org.jmlspecs.annotation.In;
 
 public class ScopeInference {
 
@@ -190,25 +188,27 @@ public class ScopeInference {
 
         ContractOpsCount countContractOps = countAllContractOps();
 
+        FieldsCount fieldsCount = countAllFields();
+
         IntegerOpCounter integer_op_counter = arithmetic_op_counter.integerOpCounter;
         int inferred_integer_program_scope = infer_integer_program_scope(literal_count.integer_literal_count, integer_op_counter);
         String java_primitive_integer_value_sig_id = JavaPrimitiveIntegerValue.getInstance().getModule().getSignature().getSignatureId();
-        inferred_program_scope.setInputScopeInteger(java_primitive_integer_value_sig_id, inferred_integer_program_scope + input_count.integer_input_count + countContractOps.integer_op_contracts_count);
+        inferred_program_scope.setInputScopeInteger(java_primitive_integer_value_sig_id, inferred_integer_program_scope + input_count.integer_input_count + countContractOps.integer_op_contracts_count + fieldsCount.integer_fields_count);
 
         LongOpCounter long_op_counter = arithmetic_op_counter.longOpCounter;
         int inferred_long_program_scope = infer_long_scope(literal_count.long_literal_count, long_op_counter);
         String java_primitive_long_value_sig_id = JavaPrimitiveLongValue.getInstance().getModule().getSignature().getSignatureId();
-        inferred_program_scope.setInputScopeInteger(java_primitive_long_value_sig_id, inferred_long_program_scope + input_count.long_input_count + countContractOps.long_op_contracts_count);
+        inferred_program_scope.setInputScopeInteger(java_primitive_long_value_sig_id, inferred_long_program_scope + input_count.long_input_count + countContractOps.long_op_contracts_count + fieldsCount.long_fields_count);
 
         FloatOpCounter float_op_counter = arithmetic_op_counter.floatOpCounter;
         int inferred_float_program_scope = infer_float_scope(literal_count.float_literal_count, float_op_counter);
         String java_primitive_float_value_sig_id = JavaPrimitiveFloatValue.getInstance().getModule().getSignature().getSignatureId();
-        inferred_program_scope.setInputScopeInteger(java_primitive_float_value_sig_id, inferred_float_program_scope + input_count.float_input_count + countContractOps.float_op_contracts_count);
+        inferred_program_scope.setInputScopeInteger(java_primitive_float_value_sig_id, inferred_float_program_scope + input_count.float_input_count + countContractOps.float_op_contracts_count + fieldsCount.float_fields_count);
 
         CharOpCounter char_op_counter = arithmetic_op_counter.charOpCounter;
         int inferred_char_program_scope = infer_char_scope(literal_count.char_literal_count, char_op_counter);
         String java_primitive_char_value_sig_id = JavaPrimitiveCharValue.getInstance().getModule().getSignature().getSignatureId();
-        inferred_program_scope.setInputScopeInteger(java_primitive_char_value_sig_id, inferred_char_program_scope + input_count.char_input_count + countContractOps.char_op_contracts_count);
+        inferred_program_scope.setInputScopeInteger(java_primitive_char_value_sig_id, inferred_char_program_scope + input_count.char_input_count + countContractOps.char_op_contracts_count + fieldsCount.char_fields_count);
 
 
         return inferred_program_scope;
@@ -340,6 +340,12 @@ public class ScopeInference {
         int char_op_contracts_count = 0;
     }
 
+    private static class FieldsCount {
+        int float_fields_count = 0;
+        int integer_fields_count = 0;
+        int long_fields_count = 0;
+        int char_fields_count = 0;
+    }
 
     private LiteralCount countAllLiterals() {
 
@@ -378,6 +384,7 @@ public class ScopeInference {
     }
 
 
+
     private ContractOpsCount countAllContractOps() {
         ContractOpsCount contractOpsCount = null;
         for (JDynAlloyModule module : this.src_jdynalloy_modules) {
@@ -388,6 +395,54 @@ public class ScopeInference {
             }
         }
         return null;
+    }
+
+
+    private FieldsCount countAllFields(){
+        FieldsCount fc = new FieldsCount();
+        for (JDynAlloyModule mod : this.src_jdynalloy_modules) {
+            String theType = TacoConfigurator.getInstance().getClassToCheck();
+            if (mod.getModuleId().equals(theType)) {
+                for (int i = 0; i < mod.getFields().size(); i++){
+                    JField f = mod.getFields().get(i);
+                    if (f.getFieldType().isBinaryRelation() && f.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveIntegerValue")){
+                        fc.integer_fields_count++;
+                    }
+                    if (f.getFieldType().isBinaryRelation() && f.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveFloatValue")){
+                        fc.float_fields_count++;
+                    }
+                    if (f.getFieldType().isBinaryRelation() && f.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveLongValue")){
+                        fc.long_fields_count++;
+                    }
+                    if (f.getFieldType().isBinaryRelation() && f.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveCharValue")){
+                        fc.char_fields_count++;
+                    }
+                }
+                if (mod.getSignature().isExtension()){
+                    String extSigId = mod.getSignature().getExtSigId();
+                    for (JDynAlloyModule m : this.src_jdynalloy_modules) {
+                        if (extSigId.equals(m.getModuleId())) {
+                            for (int i = 0; i < m.getFields().size(); i++){
+                                JField field = m.getFields().get(i);
+                                if (field.getFieldType().isBinaryRelation() && field.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveIntegerValue")){
+                                    fc.integer_fields_count++;
+                                }
+                                if (field.getFieldType().isBinaryRelation() && field.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveFloatValue")){
+                                    fc.float_fields_count++;
+                                }
+                                if (field.getFieldType().isBinaryRelation() && field.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveLongValue")){
+                                    fc.long_fields_count++;
+                                }
+                                if (field.getFieldType().isBinaryRelation() && field.getFieldType().to().toArray()[0].toString().contains("JavaPrimitiveCharValue")){
+                                    fc.char_fields_count++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return fc;
     }
 
     private ContractOpsCount countAllContractOpsInModule(JDynAlloyModule module) {
@@ -423,7 +478,7 @@ public class ScopeInference {
                         if (pred.toString().contains("java_primitive_float_value")) {
                             theScope.float_op_contracts_count++;
                         } else {
-                            if (pred.toString().contains("java_primitive_float_value")) {
+                            if (pred.toString().contains("java_primitive_long_value")) {
                                 theScope.long_op_contracts_count++;
                             } else {
                                 if (pred.toString().contains("java_primitive_char_value")) {
@@ -438,6 +493,7 @@ public class ScopeInference {
 
         return theScope;
     }
+
 
 
     private InputCount countAllInputs() {

@@ -24,57 +24,13 @@ import static ar.uba.dc.rfm.alloy.ast.expressions.ExprVariable.buildExprVariable
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Stack;
 
 import org.apache.log4j.Logger;
-import org.jmlspecs.checker.JmlAssertStatement;
-import org.jmlspecs.checker.JmlAssignmentStatement;
-import org.jmlspecs.checker.JmlAssumeStatement;
-import org.jmlspecs.checker.JmlLoopInvariant;
-import org.jmlspecs.checker.JmlLoopStatement;
-import org.jmlspecs.checker.JmlRelationalExpression;
-import org.jmlspecs.checker.JmlSetStatement;
-import org.jmlspecs.checker.JmlSpecExpression;
-import org.jmlspecs.checker.JmlVariantFunction;
-import org.multijava.mjc.CClassType;
-import org.multijava.mjc.CNumericType;
-import org.multijava.mjc.CType;
-import org.multijava.mjc.CTypeVariable;
+import org.jmlspecs.checker.*;
+import org.multijava.mjc.*;
 import org.multijava.mjc.Constants;
-import org.multijava.mjc.JAddExpression;
-import org.multijava.mjc.JArrayAccessExpression;
-import org.multijava.mjc.JAssertStatement;
-import org.multijava.mjc.JAssignmentExpression;
-import org.multijava.mjc.JBreakStatement;
-import org.multijava.mjc.JCatchClause;
-import org.multijava.mjc.JCompoundAssignmentExpression;
-import org.multijava.mjc.JDivideExpression;
-import org.multijava.mjc.JDoStatement;
-import org.multijava.mjc.JExpression;
-import org.multijava.mjc.JExpressionStatement;
-import org.multijava.mjc.JIfStatement;
-import org.multijava.mjc.JLocalVariableExpression;
-import org.multijava.mjc.JMethodCallExpression;
-import org.multijava.mjc.JMinusExpression;
-import org.multijava.mjc.JModuloExpression;
-import org.multijava.mjc.JMultExpression;
-import org.multijava.mjc.JNewArrayExpression;
-import org.multijava.mjc.JNewObjectExpression;
-import org.multijava.mjc.JOrdinalLiteral;
-import org.multijava.mjc.JParenthesedExpression;
-import org.multijava.mjc.JPostfixExpression;
-import org.multijava.mjc.JReturnStatement;
-import org.multijava.mjc.JStringLiteral;
-import org.multijava.mjc.JSwitchGroup;
-import org.multijava.mjc.JSwitchStatement;
-import org.multijava.mjc.JThisExpression;
-import org.multijava.mjc.JThrowStatement;
-import org.multijava.mjc.JTryCatchStatement;
-import org.multijava.mjc.JTryFinallyStatement;
-import org.multijava.mjc.JUnaryPromote;
-import org.multijava.mjc.JVariableDeclarationStatement;
-import org.multijava.mjc.JVariableDefinition;
-import org.multijava.mjc.JWhileStatement;
 import org.multijava.util.compiler.JavaStyleComment;
 import org.multijava.util.compiler.UnpositionedError;
 
@@ -123,6 +79,8 @@ public class BlockStatementsVisitor extends JDynAlloyASTVisitor {
 
 	private Stack<AlloyExpression> expressions = new Stack<AlloyExpression>();
 
+	private List<JCompilationUnitType> compilationUnits = new ArrayList<>();
+
 	//	private AlloyTyping varsEncodingValueOfArithmeticOperationsInRequiresAndEnsures = new AlloyTyping();
 
 	//	private List<AlloyFormula> predsEncodingValueOfArithmeticOperationsInRequiresAndEnsures = new ArrayList<AlloyFormula>();
@@ -132,7 +90,13 @@ public class BlockStatementsVisitor extends JDynAlloyASTVisitor {
 	//	public List<AlloyFormula> predsFromMathOperations = new ArrayList<AlloyFormula>();
 
 
+	public void setCompilationUnits(List<JCompilationUnitType> theCompilationUnits){
+		this.compilationUnits = theCompilationUnits;
+	}
 
+	public List<JCompilationUnitType> getCompilationUnits(){
+		return compilationUnits;
+	}
 
 	private Stack<ExprVariable> whileIndices = new Stack<ExprVariable>();
 
@@ -180,6 +144,7 @@ public class BlockStatementsVisitor extends JDynAlloyASTVisitor {
 		log.debug("Statement: " + prettyPrint.getPrettyPrint());
 
 		ExpressionVisitor expressionVisitor = new ExpressionVisitor();
+		expressionVisitor.setCompilationUnits(this.getCompilationUnits());
 
 		jAssignmentExpression.left().accept(expressionVisitor);
 		AlloyExpression leftSide = expressionVisitor.getAlloyExpression();

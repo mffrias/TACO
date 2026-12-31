@@ -44,6 +44,7 @@ public class ScopeInference {
         // infer input-scope
         Graph class_graph = ClassGraphBuilder.buildClassGraph(this.src_jdynalloy_modules);
         Scope inferred_concrete_input_scope = infer_input_scope(class_graph);
+        Scope abs_filtered_inferred_concrete_input_scope = abs_filter_Scope(this.src_jdynalloy_modules, inferred_concrete_input_scope);
 
         // determine if method is static to add "this" to the scope
         boolean methodIsStatic = true;
@@ -68,30 +69,55 @@ public class ScopeInference {
         // bound input-scope
         int object_limit = TacoConfigurator.getInstance().getObjectScope();
         Scope bounded_concrete_input_scope = inferred_concrete_input_scope.bound(object_limit);
+        Scope abs_filtered_bounded_concrete_input_scope = this.abs_filter_Scope(src_jdynalloy_modules, bounded_concrete_input_scope);
         if (!methodIsStatic){
             String theType = TacoConfigurator.getInstance().getClassToCheck();
             int theCurrScope = bounded_concrete_input_scope.getInferredScopeOf(theType).int_value;
             theCurrScope = Math.max(1, theCurrScope); //In case the scope for type was 0 and the method was not static we guarantee at least one object
-            bounded_concrete_input_scope.setInputScopeInteger(theType, theCurrScope);
+            for (JDynAlloyModule jdm : this.src_jdynalloy_modules) {
+                if (jdm.getModuleId().equals(theType) && !jdm.getSignature().isAbstract()){
+                    abs_filtered_bounded_concrete_input_scope.setInputScopeInteger(theType, theCurrScope);
+                }
+            }
         }
 
 
         // infer program-scope
         Scope inferred_concrete_program_scope = infer_program_scope();
+        Scope abs_filtered_inferred_concrete_program_scope = abs_filter_Scope(src_jdynalloy_modules, inferred_concrete_program_scope);
 
         // consolidate scopes using extends relation and Custom Scope
         Graph extension_tree = ClassGraphBuilder.buildExtensionTree(this.src_jdynalloy_modules);
-        Scope inferred_scope = consolidate_scope(extension_tree, bounded_concrete_input_scope, inferred_concrete_program_scope, TacoConfigurator.getInstance().getTacoCustomScope());//mfrias: added the custom scope.
+        TacoCustomScope abs_filtered_customScope = TacoConfigurator.getInstance().getTacoCustomScope();
+        for (JDynAlloyModule jdm : src_jdynalloy_modules){
+            if (jdm.getSignature().isAbstract()){
+                abs_filtered_customScope.removeTypeScope(jdm.getModuleId());
+            }
+        }
+
+        Scope abs_filtered_inferred_scope = consolidate_scope(extension_tree, abs_filtered_bounded_concrete_input_scope, abs_filtered_inferred_concrete_program_scope, abs_filtered_customScope);//mfrias: added the custom scope.
 
         // infer bitwidth
-        int inferred_bitwidth = infer_alloy_bitwidth(inferred_scope);
+        int inferred_bitwidth = infer_alloy_bitwidth(abs_filtered_inferred_scope);
 
 
         // notify new inferred scope
-        InferredScope.initialize_inferred_scope(inferred_scope, inferred_bitwidth, inferred_concrete_input_scope, bounded_concrete_input_scope,
-                inferred_concrete_program_scope);
+        InferredScope.initialize_inferred_scope(abs_filtered_inferred_scope, inferred_bitwidth, abs_filtered_inferred_concrete_input_scope, abs_filtered_bounded_concrete_input_scope,
+                abs_filtered_inferred_concrete_program_scope);
 
         return InferredScope.getInstance();
+    }
+
+    private Scope abs_filter_Scope(List<JDynAlloyModule> srcJdynalloyModules, Scope inferredConcreteInputScope) {
+        Scope abs_filtered_inferred_concrete_input_scope = new Scope();
+        for (JDynAlloyModule jdm : this.src_jdynalloy_modules){
+            if (!jdm.getSignature().isAbstract()){
+                String theModuleName = jdm.getModuleId();
+                IntegerOrInfinity currScope = inferredConcreteInputScope.getInferredScopeOf(theModuleName);
+                abs_filtered_inferred_concrete_input_scope.setInputScopeInteger(theModuleName, currScope.int_value);
+            }
+        }
+        return abs_filtered_inferred_concrete_input_scope;
     }
 
     private Scope consolidate_scope(final Graph tree, final Scope bounded_input_scope, final Scope inferred_program_scope, final TacoCustomScope customScope) {//mfrias: added the custom scope in order to consolidate using this scope as well.

@@ -359,6 +359,9 @@ public class TacoMain {
             if (!files.contains(classToCheck)) {
                 files.add(classToCheck);
             }
+            if (!files.contains("java.lang.Object")){
+                files.add("java.lang.Object");
+            }
 
             //BEGIN JAVA PARSING (one file at a time)
             for (String fileName : files) {

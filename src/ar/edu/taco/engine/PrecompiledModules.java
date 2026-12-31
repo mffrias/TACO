@@ -133,7 +133,7 @@ public class PrecompiledModules implements ITacoStage {
 
 		List<IBuiltInModule> precompiledModules = new ArrayList<IBuiltInModule>();
 		// can't be removed
-		precompiledModules.add(JObject.getInstance());
+//		precompiledModules.add(JObject.getInstance());
 
 		boolean empty = config.getBuiltInModules().isEmpty();
 

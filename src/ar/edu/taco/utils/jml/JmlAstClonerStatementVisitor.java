@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Stack;
 
 import ar.edu.taco.jml.ReturnStatementWrapperVisitor;
+import ar.edu.taco.jml.varnames.VNExpressionVisitor;
 import org.jmlspecs.checker.*;
 import org.multijava.mjc.CClass;
 import org.multijava.mjc.CCompilationUnit;
@@ -513,11 +514,26 @@ public void visitJmlRequiresClause(JmlRequiresClause self) {
 	if (self.isNotSpecified()) {
 		throw new IllegalArgumentException("Requires clause is not specified.");
 	}
-
-	JmlRequiresClause newSelf = new JmlRequiresClause(self.getTokenReference(), self.isRedundantly(), self.predOrNot());
+	self.predOrNot().accept(this);
+	JmlPredicate clonedPredicate = (JmlPredicate)this.getStack().pop();
+	JmlRequiresClause newSelf = new JmlRequiresClause(self.getTokenReference(), self.isRedundantly(), clonedPredicate);
 	this.getStack().push(newSelf);
-
 }
+
+
+	@Override
+	public void visitJmlPredicate(JmlPredicate self) {
+		self.specExpression().accept(this);
+		JmlSpecExpression clonedSpecExpression = (JmlSpecExpression)this.getStack().pop();
+		JmlPredicate newSelf = new JmlPredicate(clonedSpecExpression);
+		this.getStack().push(newSelf);
+	}
+
+
+	@Override
+	public void visitJmlSpecExpression(JmlSpecExpression self) {
+		this.getStack().push(self);
+	}
 
 
 // ----------------------------------------------------------------------

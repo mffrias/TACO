@@ -438,6 +438,7 @@ public class JDynAlloyASTVisitor extends JmlAstTransverseStatementVisitor {
 			/////////////////////
 			BlockStatementsVisitor blockScopeTranslator = new BlockStatementsVisitor();
 			blockScopeTranslator.programBuffer.setJavaArithmetic(TacoConfigurator.getInstance().getUseJavaArithmetic());
+			blockScopeTranslator.setCompilationUnits(this.compilationUnits);
 //			for (AlloyVariable av : programDeclaration.getVarsResultOfArithmeticOperationsInRequiresAndEnsures().getVarsInTyping()){
 //				blockScopeTranslator.getVarsEncodingValueOfArithmeticOperationsInRequiresAndEnsures().put(av, programDeclaration.getVarsResultOfArithmeticOperationsInRequiresAndEnsures().get(av));
 //			}
@@ -514,11 +515,13 @@ public class JDynAlloyASTVisitor extends JmlAstTransverseStatementVisitor {
 
 		buffer.setInterface(jmlTypeDeclaration.getCClass().isInterface());
 
-		if (jmlTypeDeclaration.getCClass().getSuperType() == null) {
+		if (jmlTypeDeclaration.getCClass().getSuperType() == null && !jmlTypeDeclaration.getCClass().qualifiedName().equals("java/lang/Object")) {
 			buffer.setSuperClassSignatureId(JObject.getInstance().getModule().getSignature().getSignatureId());
 		} else {
-			JavaClassNameNormalizer classNameNormalizer2 = new JavaClassNameNormalizer(jmlTypeDeclaration.getCClass().getSuperType().getCClass().getJavaName());
-			buffer.setSuperClassSignatureId(classNameNormalizer2.getQualifiedClassName());
+			if (jmlTypeDeclaration.getCClass().getSuperType() != null) {
+				JavaClassNameNormalizer classNameNormalizer2 = new JavaClassNameNormalizer(jmlTypeDeclaration.getCClass().getSuperType().getCClass().getJavaName());
+				buffer.setSuperClassSignatureId(classNameNormalizer2.getQualifiedClassName());
+			}
 		}
 
 		String name = classNameNormalizer.getQualifiedClassName();

@@ -137,7 +137,7 @@ public class JBoolean implements IBuiltInModule {
 				.initializeThrow(), new JAssignment(RETURN_EXPRESSION,
 				new ExprJoin(THIS_EXPRESSION, BOOLEAN_VALUE_EXPR)));
 		JProgramDeclaration booleanValue = new JProgramDeclaration(false, false, false,
-				"java_lang_Boolean", "booleanValue", ps,
+				"java_lang_Boolean", "java_lang_Boolean_booleanValue", ps,
 				Collections.<JSpecCase> emptyList(), body, new AlloyTyping(), new ArrayList<AlloyFormula>());
 
 		return booleanValue;
@@ -188,7 +188,7 @@ public class JBoolean implements IBuiltInModule {
 				JDynAlloyFactory.THROW_DECLARATION, returnDeclaration,
 				Collections
 						.<JVariableDeclaration> singletonList(objDeclaration));
-		return new JProgramDeclaration(false, false, true, "java_lang_Boolean", "equals",
+		return new JProgramDeclaration(false, false, true, "java_lang_Boolean", "java_lang_Boolean_equals",
 				ps, Collections.<JSpecCase> emptyList(), body, new AlloyTyping(), new ArrayList<AlloyFormula>());
 	}
 

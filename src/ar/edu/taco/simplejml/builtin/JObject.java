@@ -34,12 +34,9 @@ import static ar.edu.jdynalloy.factory.JSignatureFactory.BOOLEAN;
 import static ar.edu.jdynalloy.xlator.JType.parse;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Set;
 import java.util.Vector;
 
@@ -93,7 +90,7 @@ public class JObject implements IBuiltInModule {
 		JVariableDeclaration returnDeclaration = new JVariableDeclaration(
 				RETURN_VARIABLE, parse(BOOLEAN.getSignatureId()));
 		JVariableDeclaration oDeclaration = new JVariableDeclaration(oVar,
-				parse("java_lang_Object"));
+				parse("java_lang_Object + null"));
 
 		ExprVariable oExpr = new ExprVariable(oVar);
 		JStatement body = JDynAlloyFactory.block(JDynAlloyFactory
@@ -107,7 +104,7 @@ public class JObject implements IBuiltInModule {
 		Vector<JVariableDeclaration> encoding = encoder.encode(thisDeclaration,
 				JDynAlloyFactory.THROW_DECLARATION, returnDeclaration,
 				Collections.<JVariableDeclaration> singletonList(oDeclaration));
-		return new JProgramDeclaration(false, false, true, "java_lang_Object", "equals", encoding, Collections
+		return new JProgramDeclaration(false, false, true, "java_lang_Object", "java_lang_Object_equals", encoding, Collections
 			.<JSpecCase> emptyList(), body, new AlloyTyping(), new ArrayList<AlloyFormula>());
 
 	}

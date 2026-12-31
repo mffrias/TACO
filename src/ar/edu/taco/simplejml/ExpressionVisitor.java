@@ -21,62 +21,21 @@ package ar.edu.taco.simplejml;
 
 import static ar.uba.dc.rfm.alloy.AlloyVariable.buildAlloyVariable;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Vector;
+import java.util.*;
 
+import ar.edu.jdynalloy.ast.*;
+import ar.edu.jdynalloy.ast.JBlock;
+import ar.edu.jdynalloy.ast.JStatement;
+import ar.edu.jdynalloy.xlator.Graph;
+import ar.edu.taco.simplejml.builtin.*;
 import org.apache.log4j.Logger;
 import org.jmlspecs.checker.JmlFormalParameter;
+import org.jmlspecs.checker.JmlMethodDeclaration;
 import org.jmlspecs.checker.JmlRelationalExpression;
 import org.jmlspecs.checker.JmlSpecExpression;
-import org.multijava.mjc.CArrayType;
-import org.multijava.mjc.CType;
-import org.multijava.mjc.Constants;
-import org.multijava.mjc.JAddExpression;
-import org.multijava.mjc.JArrayAccessExpression;
-import org.multijava.mjc.JArrayLengthExpression;
-import org.multijava.mjc.JBitwiseExpression;
-import org.multijava.mjc.JBooleanLiteral;
-import org.multijava.mjc.JCastExpression;
-import org.multijava.mjc.JCharLiteral;
-import org.multijava.mjc.JClassFieldExpression;
-import org.multijava.mjc.JConditionalAndExpression;
-import org.multijava.mjc.JConditionalExpression;
-import org.multijava.mjc.JConditionalOrExpression;
-import org.multijava.mjc.JDivideExpression;
-import org.multijava.mjc.JEqualityExpression;
-import org.multijava.mjc.JExpression;
-import org.multijava.mjc.JInstanceofExpression;
-import org.multijava.mjc.JLocalVariableExpression;
-import org.multijava.mjc.JMethodCallExpression;
-import org.multijava.mjc.JMinusExpression;
-import org.multijava.mjc.JModuloExpression;
-import org.multijava.mjc.JMultExpression;
-import org.multijava.mjc.JNameExpression;
-import org.multijava.mjc.JNewArrayExpression;
-import org.multijava.mjc.JNewObjectExpression;
-import org.multijava.mjc.JNullLiteral;
-import org.multijava.mjc.JOrdinalLiteral;
-import org.multijava.mjc.JRealLiteral;
-import org.multijava.mjc.JRelationalExpression;
-import org.multijava.mjc.JShiftExpression;
-import org.multijava.mjc.JStringLiteral;
-import org.multijava.mjc.JSuperExpression;
-import org.multijava.mjc.JThisExpression;
-import org.multijava.mjc.JTypeNameExpression;
-import org.multijava.mjc.JUnaryExpression;
-import org.multijava.mjc.JUnaryPromote;
+import org.multijava.mjc.*;
 
 import ar.edu.jdynalloy.JDynAlloyConfig;
-import ar.edu.jdynalloy.ast.AlloyIntArrayFactory;
-import ar.edu.jdynalloy.ast.JAssume;
-import ar.edu.jdynalloy.ast.JBlock;
-import ar.edu.jdynalloy.ast.JCreateObject;
-import ar.edu.jdynalloy.ast.JProgramCall;
-import ar.edu.jdynalloy.ast.JStatement;
-import ar.edu.jdynalloy.ast.JVariableDeclaration;
-import ar.edu.jdynalloy.ast.JavaPrimitiveIntValueArrayFactory;
 import ar.edu.jdynalloy.factory.JDynAlloyFactory;
 import ar.edu.jdynalloy.factory.JExpressionFactory;
 import ar.edu.jdynalloy.factory.JPredicateFactory;
@@ -86,10 +45,6 @@ import ar.edu.jdynalloy.xlator.JTypeHelper;
 import ar.edu.taco.TacoConfigurator;
 import ar.edu.taco.TacoException;
 import ar.edu.taco.TacoNotImplementedYetException;
-import ar.edu.taco.simplejml.builtin.JavaPrimitiveCharValue;
-import ar.edu.taco.simplejml.builtin.JavaPrimitiveFloatValue;
-import ar.edu.taco.simplejml.builtin.JavaPrimitiveIntegerValue;
-import ar.edu.taco.simplejml.builtin.JavaPrimitiveLongValue;
 import ar.edu.taco.simplejml.helpers.ArgEncoder;
 import ar.edu.taco.simplejml.helpers.CTypeAdapter;
 import ar.edu.taco.simplejml.helpers.ExpressionSolver;
@@ -99,7 +54,6 @@ import ar.edu.taco.simplejml.methodinfo.MethodInformationBuilder;
 import ar.uba.dc.rfm.alloy.AlloyVariable;
 import ar.uba.dc.rfm.alloy.ast.expressions.AlloyExpression;
 import ar.uba.dc.rfm.alloy.ast.expressions.ExprConstant;
-import ar.uba.dc.rfm.alloy.ast.expressions.ExprFunction;
 import ar.uba.dc.rfm.alloy.ast.expressions.ExprIfCondition;
 import ar.uba.dc.rfm.alloy.ast.expressions.ExprIntLiteral;
 import ar.uba.dc.rfm.alloy.ast.expressions.ExprIntersection;
@@ -115,7 +69,6 @@ import ar.uba.dc.rfm.alloy.ast.formulas.QuantifiedFormula;
 
 /**
  * @author elgaby
- *
  */
 public class ExpressionVisitor extends BaseExpressionVisitor {
     private static Logger log = Logger.getLogger(ExpressionVisitor.class);
@@ -551,11 +504,13 @@ public class ExpressionVisitor extends BaseExpressionVisitor {
         leftExpression = ExpressionSolver.getLeftExpression(this,
                 jMethodCallExpression.prefix());
 //        }
-        if (isStatic && leftExpression == null){
+        if (isStatic && leftExpression == null) {
             //create the thiz parameter that has to be in all methods even if static.
             //mfrias4 10/07/2026
             leftExpression = JExpressionFactory.THIS_EXPRESSION;
         }
+
+//        JObject compUnitJObject = JObject.getInstance();
 
         Vector<AlloyExpression> encodedArguments = convention.encode(
                 leftExpression, JExpressionFactory.THROW_EXPRESSION, this
@@ -563,19 +518,125 @@ public class ExpressionVisitor extends BaseExpressionVisitor {
         String methodName = jMethodCallExpression.ident();
 
 //        if (isStatic) {
-            // JavaClassNameNormalizer classNameNormalizer = new
-            // JavaClassNameNormalizer(jMethodCallExpression.method().receiverType().toVerboseString());
-            // String classQualifiedName =
-            // classNameNormalizer.getQualifiedClassName();
-            // methodName = classQualifiedName + "_" + methodName;
-        methodName = methodInformation.getQualifiedReceiverType() + "_"
-                    + methodName;
-//        }
+        // JavaClassNameNormalizer classNameNormalizer = new
+        // JavaClassNameNormalizer(jMethodCallExpression.method().receiverType().toVerboseString());
+        // String classQualifiedName =
+        // classNameNormalizer.getQualifiedClassName();
+        // methodName = classQualifiedName + "_" + methodName;
 
-        IProgramCall jProgramCall = new JProgramCall(isSuper, methodName,
-                encodedArguments);
+        // In this section we will handle dynamic dispatch
+        Graph<String> isInheritedBy = computeExtendingClasses();
 
-        super.getStack().push(jProgramCall);
+        HashSet<String> cuIncludingMethod = getCUIncludingTheMehod(methodName, jMethodCallExpression.method().parameters());
+
+        HashMap<String, JCompilationUnitType> nameToCompilationUnit = new HashMap<>();
+        for (JCompilationUnitType cu : this.getCompilationUnits()) {
+            nameToCompilationUnit.put(cu.typeDeclarations()[0].getCClass().qualifiedName(), cu);
+        }
+        JStatement dynamicDispatch = buildDispatch(isInheritedBy, jMethodCallExpression.method().receiverType().getCClass().qualifiedName(), nameToCompilationUnit, cuIncludingMethod, jMethodCallExpression, encodedArguments, isSuper);
+
+
+//        methodName = methodInformation.getQualifiedReceiverType() + "_"
+//                    + methodName;
+//
+//        IProgramCall jProgramCall = new JProgramCall(isSuper, methodName,
+//                encodedArguments);
+
+        super.getStack().push(dynamicDispatch);
+    }
+
+    private HashSet<String> getCUIncludingTheMehod(String methodName, CSpecializedType[] parameters) {
+        HashSet<String> cusIncludingTheMethod = new HashSet<>();
+        for (JCompilationUnitType cu : this.getCompilationUnits()) {
+            ArrayList<JmlMethodDeclaration> theMethods = cu.typeDeclarations()[0].methods();
+            for (JmlMethodDeclaration md : theMethods) {
+                String currMethodNameWithoutType = md.ident();
+                boolean sameName = methodName.equals(currMethodNameWithoutType);
+
+                boolean sameType = checkSameTyping(parameters, md.parameters());
+
+                if (sameName && sameType) {
+                    cusIncludingTheMethod.add(cu.typeDeclarations()[0].getCClass().qualifiedName());
+                }
+            }
+        }
+        return cusIncludingTheMethod;
+    }
+
+    private boolean checkSameTyping(CSpecializedType[] parameters, JFormalParameter[] parameters1) {
+        if (parameters.length != parameters1.length)
+            return false;
+        boolean sameTyping = true;
+        for (int index = 0; index < parameters1.length; index++) {
+            if (!parameters[index].toString().equals(parameters1[index].typeToString())) {
+                sameTyping = false;
+            }
+        }
+        return sameTyping;
+    }
+
+    private JStatement buildDispatch(Graph<String> isInheritedBy,
+                                     String initNode,
+                                     HashMap<String,
+                                             JCompilationUnitType> nameToJCompUnit,
+                                     HashSet<String> getCUIncludingTheMehod,
+                                     JMethodCallExpression jMethodCallExpression,
+                                     Vector<AlloyExpression> encodedArguments,
+                                     boolean isSuper) {
+
+        JStatement theStatement = new JSkip();
+        JStatement theFalseStatement = null;
+        for (String extendingType : isInheritedBy.descendentsOf(initNode)) {
+            String theReceiverCUName = extendingType;
+            String closestInheritedTypeWithTheMethod = theReceiverCUName;
+            //Because the source code compiles, there has to be an extended type that contains the method.
+            while (!getCUIncludingTheMehod.contains(closestInheritedTypeWithTheMethod)) {
+                JCompilationUnitType cu = nameToJCompUnit.get(closestInheritedTypeWithTheMethod);
+                if (!closestInheritedTypeWithTheMethod.equals("java/lang/Object")) {
+                    closestInheritedTypeWithTheMethod = cu.typeDeclarations()[0].getCClass().getSuperType().qualifiedName();
+                } else {
+                    break;
+                }
+            }
+            theReceiverCUName = theReceiverCUName.replace('/', '_');
+            AlloyFormula theCond = JPredicateFactory.instanceOf(encodedArguments.get(0), theReceiverCUName);
+            String theFinalName = closestInheritedTypeWithTheMethod.replace('/', '_') + "_" + jMethodCallExpression.ident();
+            JStatement theTrueStatement = new JProgramCall(isSuper, theFinalName, encodedArguments);
+            if (!nameToJCompUnit.get(closestInheritedTypeWithTheMethod).typeDeclarations()[0].getCClass().isAbstract()) {
+                theStatement = new JIfThenElse(theCond, theTrueStatement, theStatement, null);
+            }
+        }
+
+        return theStatement;
+    }
+
+    private Graph<String> computeExtendingClasses() {
+        HashMap<String, JCompilationUnitType> nameToCompilationUnit = new HashMap<>();
+        for (JCompilationUnitType cu : this.getCompilationUnits()) {
+            nameToCompilationUnit.put(cu.typeDeclarations()[0].getCClass().qualifiedName(), cu);
+        }
+
+        Graph<String> isInheritedBy = new Graph<String>(false);
+        isInheritedBy.addNode("java/lang/Object");
+        //Every class extends from Object
+        for (JCompilationUnitType cu : this.getCompilationUnits()) {
+            isInheritedBy.addNode(cu.typeDeclarations()[0].getCClass().qualifiedName());
+            if (!cu.typeDeclarations()[0].getCClass().qualifiedName().equals("java/lang/Object"))
+                isInheritedBy.addEdge("java/lang/Object", cu.typeDeclarations()[0].getCClass().qualifiedName());
+        }
+        for (String s : nameToCompilationUnit.keySet()) {
+            isInheritedBy.addNode(s);
+            for (JCompilationUnitType cu : this.getCompilationUnits()) {
+                if (cu.typeDeclarations()[0].getCClass().getSuperType() != null && cu.typeDeclarations()[0].getCClass().getSuperType().qualifiedName().equals(s)) {
+                    isInheritedBy.addNode(cu.typeDeclarations()[0].getCClass().getSuperType().qualifiedName());
+                    isInheritedBy.addEdge(s, cu.typeDeclarations()[0].getCClass().qualifiedName());
+                }
+            }
+        }
+
+
+        return isInheritedBy;
+
     }
 
 

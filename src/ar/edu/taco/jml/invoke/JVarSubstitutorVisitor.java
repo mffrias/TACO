@@ -960,7 +960,7 @@ public class JVarSubstitutorVisitor extends JmlAstClonerStatementVisitor {
 	public void visitSuperExpression(JSuperExpression self) {
 		JExpression prefix = self.prefix();
 		JExpression newPrefix = null;
-		assert prefix != null;
+		//assert prefix != null;
 		if (prefix != null){
 			prefix.accept(this);
 			newPrefix = (JExpression) this.getStack().pop();

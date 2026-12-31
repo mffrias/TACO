@@ -143,7 +143,7 @@ public class JInteger implements IBuiltInModule {
 				.initializeThrow(), body);
 
 		JProgramDeclaration intValueInteger = new JProgramDeclaration(false, false, true,
-				"java_lang_Integer", "intValue", ps, Collections
+				"java_lang_Integer", "java_lang_Integer_intValue", ps, Collections
 				.<JSpecCase> emptyList(), intValueBody, new AlloyTyping(), new ArrayList<AlloyFormula>());
 
 		return intValueInteger;
@@ -197,7 +197,7 @@ public class JInteger implements IBuiltInModule {
 		JStatement equalsBody = JDynAlloyFactory.block(JDynAlloyFactory
 				.initializeThrow(), buffer.toJAlloyProgram());
 
-		return new JProgramDeclaration(false, false, true, "java_lang_Integer", "equals", ps, Collections
+		return new JProgramDeclaration(false, false, true, "java_lang_Integer", "java_lang_Integer_equals", ps, Collections
 			.<JSpecCase> emptyList(), equalsBody, new AlloyTyping(), new ArrayList<AlloyFormula>());
 	}
 

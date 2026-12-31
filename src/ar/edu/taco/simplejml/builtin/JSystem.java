@@ -133,7 +133,7 @@ public class JSystem implements IBuiltInModule {
 				.initializeThrow(), new JHavoc(RETURN_EXPRESSION));
 		
 		JProgramDeclaration currentTimeMillis = new JProgramDeclaration(false, false, true,
-				"java_lang_System", "currentTimeMillis", ps,
+				"java_lang_System", "java_lang_System_currentTimeMillis", ps,
 				Collections.<JSpecCase> emptyList(), body, new AlloyTyping(), new ArrayList<AlloyFormula>());
 
 		return currentTimeMillis;
